@@ -15,6 +15,6 @@ Gem::Specification.new do |spec|
     "source_code_uri" => spec.homepage,
     "rubygems_mfa_required" => "true"
   }
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 3.4"
   spec.files = Dir.glob("{lib,sig}/**/*.{rb,rbs}", base: __dir__).sort + %w[CHANGELOG.md LICENSE README.md]
 end
