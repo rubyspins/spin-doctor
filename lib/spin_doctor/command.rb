@@ -16,8 +16,8 @@ module SpinDoctor
       Tempfile.create("spin-doctor") do |file|
         options = { in: File::NULL, out: file.path, err: %i[child out], pgroup: true }
         options[:chdir] = dir if dir
-        status = finish(Process.spawn(*command, options), timeout)
-        Answer.new(status, File.read(file.path, encoding: "UTF-8").scrub)
+        pid = Process.spawn(*command, options)
+        Answer.new(finish(pid, timeout), File.read(file.path, encoding: "UTF-8").scrub)
       end
     rescue SystemCallError
       Answer.new(:missing, "")
@@ -33,6 +33,9 @@ module SpinDoctor
         sleep 0.01
       end
       ended.last.success? ? :ok : :failed
+    rescue Interrupt # it has its own process group, so Ctrl-C reaches only us
+      stop(pid)
+      raise
     end
 
     # With everything it started.

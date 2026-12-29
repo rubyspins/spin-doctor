@@ -10,6 +10,7 @@ module SpinDoctor
       "bundle.gems" => :gems, "spinel.compiler" => :compiler, "tools.cc" => :c_compiler, "tools.rbs" => :rbs
     }.freeze
     KINDS = { gem: "a gem", road: "a Road app", package: "a spin package" }.freeze
+    LOCKED = /^ {4}([a-zA-Z0-9_][\w.-]*) \(([^-)]+)[^)]*\)$/ # a name, and its version without the platform
     C_COMPILERS = %w[cc clang gcc].freeze
 
     def initialize(project, compiler, runtime)
@@ -86,10 +87,11 @@ module SpinDoctor
     end
 
     # From gem servers only: gems from Git or a path are Bundler's own business. One gem may be there for several platforms.
+    # A name becomes part of a path in RubyGems, which may run the file it finds there: so no slashes.
     # Bundler's parser is no help: it wants to run in the project's directory.
     def locked(lock)
       servers = lock.scan(/^GEM\n(.*?)(?=^\S|\z)/m).join
-      servers.scan(/^ {4}(\S+) \(([^-)]+)[^)]*\)$/).uniq.sort
+      servers.scan(LOCKED).uniq.sort
     end
 
     def installed?(name, version) = Gem::Specification.stubs_for(name).any? { |stub| stub.version.to_s == version }

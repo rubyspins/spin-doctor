@@ -43,7 +43,12 @@ module SpinDoctor
       files.filter_map { |file| literal(file, /^\s*VERSION\s*=\s*["'](?<value>[^"'#]+)["']/) }.first
     end
 
-    def file?(path) = File.file?(File.join(@dir, path))
+    # Not a file that a link or ".." finds outside the project: its text could end up in the report.
+    def file?(path)
+      full = File.join(@dir, path)
+      File.file?(full) && File.realpath(full).start_with?("#{@dir}/")
+    end
+
     def directory?(path) = File.directory?(File.join(@dir, path))
 
     def read(path)

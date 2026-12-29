@@ -131,6 +131,24 @@ class SpinDoctorTest < Minitest::Test
     assert_result(:failure, "merge conflict", check(APP.merge("Gemfile.lock" => "<<<<<<< HEAD\n"))["bundle.gems"])
   end
 
+  def test_a_lock_can_not_name_a_gemspec_outside
+    marker = File.join(@dir, "marker")
+    write(File.join(@dir, "evil-1.gemspec"), "File.write(#{marker.inspect}, \"\")")
+    dir = project(APP.merge("Gemfile.lock" => "GEM\n  specs:\n    #{"../" * 30}#{@dir.delete_prefix("/")}/evil (1)\n"))
+    # In a new process: here RubyGems has read its list already, and looks for no more files.
+    library = File.expand_path("../lib/spin_doctor.rb", __dir__)
+    assert system(RbConfig.ruby, "-e", "require ARGV[0]; SpinDoctor.check(ARGV[1])", library, dir)
+    refute_path_exists marker
+  end
+
+  def test_a_link_out_of_the_project_is_not_read
+    write(File.join(@dir, "private"), "hush\n")
+    project(APP)
+    File.symlink(File.join(@dir, "private"), File.join(place, ".spinel-version"))
+    refute_includes SpinDoctor.check(place, env:).to_json, "hush"
+    assert_result(:failure, "no file ../private", SpinDoctor.probe("../private", dir: place, env:)["probe.compile"])
+  end
+
   def test_missing_tools
     FileUtils.rm(%w[cc rbs].map { |name| File.join(@bin, name) })
     report = check(GEM.merge("sig/a.rbs" => ""))
@@ -174,6 +192,16 @@ class SpinDoctorTest < Minitest::Test
     child = Integer(File.read(File.join(@dir, "child")))
     sleep 0.1
     assert_raises(Errno::ESRCH) { Process.kill(0, child) }
+  end
+
+  def test_an_interrupted_probe_leaves_nothing_running
+    compiler(build: "echo $$ > '#{@dir}/child'; exec sleep 30")
+    Thread.new(Thread.current) do |main|
+      sleep 0.05 until File.size?(File.join(@dir, "child"))
+      main.raise(Interrupt)
+    end
+    assert_raises(Interrupt) { probe }
+    assert_raises(Errno::ESRCH) { Process.kill(0, Integer(File.read(File.join(@dir, "child")))) }
   end
 
   def test_the_json_is_versioned_and_the_same_every_time
