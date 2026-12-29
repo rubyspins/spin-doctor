@@ -1,0 +1,42 @@
+module SpinDoctor
+  VERSION: String
+  RUNTIMES: Array[Symbol]
+
+  type status = :pass | :warning | :failure | :skipped
+
+  def self.check: (?String dir, ?runtime: :native | :ruby, ?env: _Environment, ?skip: Array[String]) -> Report
+  def self.probe: (String file, ?dir: String, ?env: _Environment, ?timeout: Numeric) -> Report
+
+  # ENV, or a Hash.
+  interface _Environment
+    def []: (String name) -> String?
+    def fetch: (String name, String default) -> String
+    def to_h: () -> Hash[String, String]
+  end
+
+  class Result
+    attr_reader id: String
+    attr_reader status: status
+    attr_reader title: String
+    attr_reader evidence: String
+    attr_reader remedy: String?
+
+    def failure?: () -> bool
+    def to_h: () -> Hash[Symbol, String?]
+    def to_s: () -> String
+  end
+
+  class Report
+    SCHEMA: Integer
+
+    attr_reader results: Array[Result]
+
+    def initialize: (Array[Result] results) -> void
+    def []: (String id) -> Result?
+    def ok?: () -> bool
+    def exit_code: () -> Integer
+    def to_h: () -> { schema: Integer, ok: bool, results: Array[Hash[Symbol, String?]] }
+    def to_json: (*untyped) -> String
+    def to_s: () -> String
+  end
+end
