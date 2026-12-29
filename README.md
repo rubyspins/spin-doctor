@@ -6,7 +6,7 @@ Says why a [Spinel](https://github.com/matz/spinel) gem or a [Road](https://gith
 gem "spin-doctor", group: :development
 ```
 
-In a Road app, `road doctor` then shows these checks too. In a gem:
+In a Road app, `road doctor` shows these checks too, from the first Road release after 0.17.1. Anywhere else:
 
 ```sh
 bundle exec ruby -rspin_doctor -e 'puts report = SpinDoctor.check; exit report.exit_code'
