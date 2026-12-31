@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinDoctor
   # One check. id never changes between versions, so that a tool can merge or look for it.
   # evidence: what was found. remedy: what to do, or nil.

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinDoctor
   # The Spinel that a build would use: SPINEL_ROOT, else SPINEL, else the one on PATH. The first that is set decides, even if it is broken.
   class Compiler

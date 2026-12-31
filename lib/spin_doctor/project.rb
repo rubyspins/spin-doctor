@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinDoctor
   # What a project's files say, read as text: a Gemfile and a gemspec are programs, and those are not run.
   class Project
