@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "spin_doctor/version"
 require_relative "spin_doctor/result"
 require_relative "spin_doctor/report"
