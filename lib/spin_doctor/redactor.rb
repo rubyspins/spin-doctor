@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinDoctor
   # Makes a report safe to share: no home directory, no place of the project, no secret from the environment.
   class Redactor
